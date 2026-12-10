@@ -8,7 +8,7 @@
 #define RD_HOLD_EXPECTED_MS 3000
 
 #define RD_HOLD_LINES_MAX     6
-#define RD_HOLD_LINE_TEXT_MAX 28
+#define RD_HOLD_LINE_TEXT_MAX 32
 
 typedef struct {
     char protocol[RD_PROTOCOL_NAME_MAX]; /* empty when nothing decoded */
