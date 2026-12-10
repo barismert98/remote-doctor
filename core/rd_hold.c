@@ -95,11 +95,11 @@ uint8_t rd_hold_format_lines(
             snprintf(
                 lines[count++],
                 RD_HOLD_LINE_TEXT_MAX,
-                "Repeat gap: %lu ms (%+d%%)",
+                "Repeat gap %lums %+d%%",
                 interval_ms % 100000,
                 result->interval_percent % 1000);
         } else {
-            snprintf(lines[count++], RD_HOLD_LINE_TEXT_MAX, "Repeat gap: %lu ms", interval_ms % 100000);
+            snprintf(lines[count++], RD_HOLD_LINE_TEXT_MAX, "Repeat gap %lu ms", interval_ms % 100000);
         }
     }
     char words[RD_HOLD_LINE_TEXT_MAX];
