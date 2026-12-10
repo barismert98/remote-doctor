@@ -8,6 +8,7 @@
 #include "../core/rd_shape.h"
 #include "../core/rd_signal.h"
 #include "../core/rd_verdict.h"
+#include "../helpers/rd_samples.h"
 
 static int checks_run = 0;
 static int checks_failed = 0;
@@ -676,6 +677,50 @@ static void test_verdict_titles(void) {
     CHECK_TEXT(rd_verdict_title(RdVerdictNotEnoughData), "Not enough data");
 }
 
+/* ---- demo remotes ---- */
+
+static RdSignal* signal_from_sample(const RdSample* sample) {
+    build_reset();
+    for(uint16_t i = 0; i < sample->pulse_count; i++)
+        built[built_count++] = sample->pulses[i];
+    return signal_from_built(NULL, 0, 0);
+}
+
+static void test_demo_healthy_hold(void) {
+    const RdDemoRemote* remote = rd_demo_remote_get(RdDemoRemoteHealthy);
+    RdSignal* signal = signal_from_sample(&remote->hold);
+    strcpy(signal->protocol, "NEC");
+    signal->is_decoded = true;
+    signal->decoded_frames = signal->meter.frame_count;
+    rd_hold_measure(signal, &hold);
+    CHECK(hold.frames == 28);
+    CHECK(hold.timing_percent == 0);
+    CHECK(hold.interval_percent == 0);
+    CHECK(hold.span_ms >= 2900);
+}
+
+static void test_demo_worn_hold(void) {
+    const RdDemoRemote* remote = rd_demo_remote_get(RdDemoRemoteWorn);
+    RdSignal* signal = signal_from_sample(&remote->hold);
+    strcpy(signal->protocol, "SIRC");
+    signal->is_decoded = true;
+    signal->decoded_frames = 29; /* 5 of the 34 frames are broken */
+    rd_hold_measure(signal, &hold);
+    CHECK(hold.frames == 34);
+    CHECK(hold.timing_percent == 5);
+    CHECK(hold.interval_percent == 5);
+    CHECK(hold.span_ms >= 1500 && hold.span_ms < 1650);
+}
+
+static void test_demo_worn_bad_button_is_garbled(void) {
+    const RdDemoRemote* remote = rd_demo_remote_get(RdDemoRemoteWorn);
+    rd_buttons_reset(&buttons);
+    CHECK(rd_buttons_add(&buttons, signal_from_sample(&remote->presses[2])) == RdPressGarbled);
+    CHECK(remote->press_count == 8);
+    CHECK(rd_demo_remote_count() == RdDemoRemoteCount);
+    CHECK(rd_demo_remote_get(RdDemoRemoteCount) == NULL);
+}
+
 int main(void) {
     test_meter_empty();
     test_meter_single_frame();
@@ -712,6 +757,9 @@ int main(void) {
     test_verdict_garbled_frames();
     test_verdict_worst_wins();
     test_verdict_titles();
+    test_demo_healthy_hold();
+    test_demo_worn_hold();
+    test_demo_worn_bad_button_is_garbled();
     printf("%d checks, %d failed\n", checks_run, checks_failed);
     return checks_failed ? 1 : 0;
 }
