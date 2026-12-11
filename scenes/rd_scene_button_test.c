@@ -37,7 +37,7 @@ static void show(RemoteDoctorApp* app, bool keep_scroll) {
     rd_report_start(&report, title, true);
     if(buttons->presses == 0) {
         rd_report_add(&report, "Press each button once,", NULL);
-        rd_report_add(&report, "aimed at the Flipper.", NULL);
+        rd_report_add(&report, "aimed at me.", NULL);
     }
     add_garbled_line(&report, buttons);
     add_code_lines(&report, buttons);

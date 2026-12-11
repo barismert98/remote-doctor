@@ -94,7 +94,7 @@ static void judge_timing(const RdHoldResult* hold, RdVerdict* verdict, Notes* no
     if(magnitude(hold->timing_percent) >= TIMING_WARN_PERCENT) {
         add_problem(verdict, RdVerdictCheckBattery, "Timing %s", words);
     } else {
-        add_note(notes, "Timing ok: %s", words);
+        add_note(notes, "Timing ok (%s)", words);
     }
 }
 
